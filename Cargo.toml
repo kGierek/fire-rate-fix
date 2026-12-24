@@ -1,0 +1,28 @@
+[package]
+name = "fire-rate-fix"
+version = "0.1.5"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+description = "GTA VI mod: the player's weapons fire as fast at every frame rate."
+
+[lib]
+name = "FireRateFix"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# The build to see the message about an update with.
+update-test = []
+# For test/run.sh only: asks a server on this computer instead of GitHub.
+local = []
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_Threading", "Win32_System_Diagnostics_Debug",
+  "Win32_System_SystemServices", "Win32_System_SystemInformation", "Win32_Security", "Win32_Networking_WinHttp" ] }
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = true
+codegen-units = 1
