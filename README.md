@@ -27,9 +27,11 @@ Rounds a second, measured in the game:
 | Gun | FPS | Without the mod | With the mod | Should be |
 |---|---|---|---|---|
 | BZI Vatra | 20 | 10.0 | 15.8 | 15.8 |
+| BZI Vatra | 30 | 14.5 | 15.8 | 15.8 |
 | BZI Vatra | 58 | 14.6 | 15.7 | 15.8 |
-| Vom Feuer VF5C | 59 | 11.7 | 13.3 | 13.3 |
 | Kozlov Hind | 20 | 9.2 | 10.0 | 10.0 |
+| Kozlov Hind | 30 | 8.7 | 9.9 | 10.0 |
+| Vom Feuer VF5C | 59 | 11.7 | 13.3 | 13.3 |
 
 - No gun gets a higher fire rate than the game gives it. A burst can end up to one frame sooner
 - Only the gun in your hand is changed, NPCs' guns are not.
