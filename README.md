@@ -32,7 +32,7 @@ Rounds a second, measured in the game:
 | Kozlov Hind | 20 | 9.2 | 10.0 | 10.0 |
 
 - No gun gets a higher fire rate than the game gives it. A burst can end up to one frame sooner
-- Only the gun in your hand is changed, not other people's
+- Only the gun in your hand is changed, NPCs' guns are not.
 - At very low FPS a very fast gun is still limited to one shot per frame
 - What counts is real frames: frame generation does not change the fire rate
 
