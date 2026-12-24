@@ -1,7 +1,7 @@
 # Fire Rate Fix
 
-Your guns fire at their real speed in GTA VI, whatever your FPS. A ViceHook plugin (`.asi`) for
-game build **1.0.2.1**. Offline story mode only.
+Your guns fire at their real speed in GTA VI, whatever your FPS. A plugin (`.asi`)
+for **VISE** (recommended), also compatible with **ViceHook**.
 
 ## The bug
 
