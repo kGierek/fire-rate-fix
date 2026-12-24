@@ -38,10 +38,10 @@ Rounds a second, measured in the game:
 
 ## Install
 
-1. You need **ViceHook** (https://github.com/0x000NULL/vicehook) or **VISE**.
+1. You need **VISE** (recommended, https://github.com/letilav0/VISE) or **ViceHook** (https://github.com/0x000NULL/vicehook).
 2. Close the game and copy `FireRateFix.asi` to:
-   - **ViceHook:** the `mods` folder, next to `ViceHook.dll`
    - **VISE:** the `plugins` folder
+   - **ViceHook:** the `mods` folder, next to `ViceHook.dll`
 
    Put it in only one of them.
 3. Start the game. The mod is always on and has no menu.
