@@ -33,8 +33,14 @@ Rounds a second, measured in the game:
 | Kozlov Hind | 30 | 8.7 | 9.9 | 10.0 |
 | Vom Feuer VF5C | 59 | 11.7 | 13.3 | 13.3 |
 
-- No gun gets a higher fire rate than the game gives it. A burst can end up to one frame sooner
-- Only the gun in your hand is changed, NPCs' guns are not.
+**Pistols** fire once per pull, and the game throws a pull away if it comes before the pistol is
+ready. It sees the pull only on the next frame, so at low FPS it gets the time between two pulls
+wrong by up to a frame, and throws away pulls that were in time. The mod gets the pistol ready early
+enough for those. The same pistol at 20 FPS, clicked as fast as possible: 3.5 to 4.4 shots a second
+before this was fixed (0.1.5), 5.7 now. It should be 6.2 at most.
+
+- No gun gets a higher fire rate than the game gives it. A shot can come, or a burst can end up to one frame sooner
+- Only the gun in your hand is changed, NPCs' guns are not
 - At very low FPS a very fast gun is still limited to one shot per frame
 - What counts is real frames: frame generation does not change the fire rate
 
@@ -60,7 +66,7 @@ To remove it, delete `FireRateFix.asi`, `.ini` and `.log`. It does not write to 
 
 ## What has been tested
 
-- In game: VISE 0.9.8, at 20 to 59 FPS: automatic guns, a pistol and a pump shotgun.
+- In game: VISE 0.9.8, at 20 to 59 FPS: automatic guns, pistols and a pump shotgun.
 - Not yet: ViceHook without VISE. Reports are welcome.
 
 ## Reporting bugs

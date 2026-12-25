@@ -4,6 +4,7 @@
 //! game.
 
 use crate::mem::{Memory, pointer, u32_in, u64_in};
+use crate::pace;
 
 /// The title's PE timestamp in build 1.0.2.1.
 pub const BUILD: u32 = 1_794_606_036;
@@ -15,16 +16,14 @@ const PLAYER: u64 = 0xAB5_6E38;
 const ENTITY_ID: u64 = 0x9C;
 const KIND_MASK: u32 = 0x3E_0000;
 const SLOT_MASK: u32 = 0x1_FFFF;
-/// A kind of entity: how many components each has, a table `u16[slot][component]` and the
-/// pools `{ base, stride }[component]`.
+/// A kind of entity, and where the game has: how many components each has (`u32`), at +0xC a
+/// table `u16[slot][component]`, at +0x1C the pools `{ base, stride }[component]`.
 struct Kind {
     tag: u32,
-    count: u64,
-    table: u64,
-    pools: u64,
+    at: u64,
 }
-const PEDS: Kind = Kind { tag: 0x6_0000, count: 0xABB_EECC, table: 0xABB_EED8, pools: 0xABB_EEE8 };
-const OBJECTS: Kind = Kind { tag: 0x8_0000, count: 0xABB_E024, table: 0xABB_E030, pools: 0xABB_E040 };
+const PEDS: Kind = Kind { tag: 0x6_0000, at: 0xABB_EECC };
+const OBJECTS: Kind = Kind { tag: 0x8_0000, at: 0xABB_E024 };
 /// The ped's component about weapons; in it the record of what is in his right hand; in that
 /// the object's place in the pool of objects (`{ base, u32 stride }`).
 const WEAPONS: u64 = 0x19;
@@ -56,9 +55,11 @@ pub fn clock(m: &impl Memory, base: u64) -> Option<(u32, u32)> {
 
 /// Where the component of the entity `id` is, as the game's own getters find it.
 fn component(m: &impl Memory, base: u64, kind: &Kind, id: u32, number: u64) -> Option<u64> {
-    let count = m.u32(base + kind.count).map(u64::from).filter(|n| (number + 1..=512).contains(n))?;
-    let table = m.u64(base + kind.table).filter(|&p| p > 0xFFFF && p & 1 == 0)?;
-    let pools = m.u64(base + kind.pools).filter(|&p| pointer(p))?;
+    // In one go: each read is a call into Windows, and those are all that the mod costs.
+    let all = m.exact::<0x24>(base + kind.at)?;
+    let count = u32_in(&all, 0).map(u64::from).filter(|n| (number + 1..=512).contains(n))?;
+    let table = u64_in(&all, 0xC).filter(|&p| p > 0xFFFF && p & 1 == 0)?;
+    let pools = u64_in(&all, 0x1C).filter(|&p| pointer(p))?;
     let index = m.u16(table + (u64::from(id & SLOT_MASK) * count + number) * 2).filter(|&i| i != 0xFFFF)?;
     let span = m.exact::<16>(pools + number * 16)?;
     let (start, stride) = (u64_in(&span, 0).filter(|&p| pointer(p))?, u64_in(&span, 8).filter(|s| (4..0x10_0000).contains(s))?);
@@ -125,7 +126,7 @@ pub fn state(m: &impl Memory, held: u64) -> Result<State, &'static str> {
     times.iter().all(|t| (0.0..3600.0).contains(t)).then_some(State { last, rate, gap, times, wait: timer + WAIT }).ok_or("its timer is not as expected")
 }
 
-/// The automatic ones that were measured, for the log.
+/// The automatic ones that were measured. Only automatic ones.
 const NAMES: [(u32, &str); 17] = [
     (0x58A6_DAA2, "Klose K17 MCD"),
     (0x241C_85A2, "Wortham W-10"),
@@ -145,6 +146,20 @@ const NAMES: [(u32, &str); 17] = [
     (0x6231_5124, "Kozlov KVGA-12"),
     (0xA13B_CF8E, "story rifle"),
 ];
+
+/// The pistol that was recorded.
+const PISTOL: u32 = 0x362C_337E;
+
+/// How a weapon fires, as far as it is known before its first shots.
+pub fn kind(hash: u32) -> pace::Kind {
+    if hash == PISTOL {
+        pace::Kind::SINGLE
+    } else if NAMES.iter().any(|n| n.0 == hash) {
+        pace::Kind::AUTOMATIC
+    } else {
+        pace::Kind::default()
+    }
+}
 
 pub fn name_of(hash: u32) -> String {
     NAMES.iter().find(|n| n.0 == hash).map_or_else(|| format!("{hash:#010x}"), |n| n.1.to_owned())

@@ -317,6 +317,52 @@ API int run(int argc, char **argv)
             unload(argv[1]);
             return 0;
         }
+        if (mode == 26) {
+            // What it costs: time in the script a frame.
+            LARGE_INTEGER q, a, b; QueryPerformanceFrequency(&q);
+            int rounds = 1 << 30; double most = 0;
+            for (int part = 0; part < 6; part++) {
+                double sum = 0; const int many = 5000;
+                for (int i = 0; i < many; i++) {
+                    if (i % 1000 == 0) take(i / 1000 % 3);
+                    double dt = 1000 / 60.0; now_ms += dt;
+                    w32(image + 0xABBEF40, (uint32_t)now_ms), w32(image + 0xABBEF44, *(uint32_t *)(image + 0xABBEF44) + 1), wf(image + 0xABBEF4C, (float)(dt / 1000));
+                    weapon_turn(i % 200 < 120, &rounds);
+                    QueryPerformanceCounter(&a); scripts(); QueryPerformanceCounter(&b);
+                    double us = (b.QuadPart - a.QuadPart) * 1e6 / q.QuadPart; sum += us; if (us > most) most = us;
+                    shot_turn(&rounds);
+                }
+                printf("after %d frames: %.1f us a frame (longest %.0f)\n", (part + 1) * many, sum / many, most);
+            }
+            unload(argv[1]);
+            return 0;
+        }
+        if (mode == 25) {
+            // A pistol, as it was recorded: it gets ready, and fires at a pull that begins after that.
+            static const double r25[] = { 20, 30, 47, 60 };
+            Gun *g = guns + 3; float gap = .16f, *t = (float *)(g->weapon + 0x1C00) + 12;
+            wf(g->weapon + 0x11AC, gap), wf(g->weapon + 0x11A8, 1 / gap), take(3), t[0] = t[1] = 5;
+            for (int f = 0; f < 4; f++) {
+                int ready = 1, was = 0, shots = 0, pulls = 30, seen = 0; double start = now_ms + 500, first = 0, last = 0;
+                while (now_ms < start + pulls * 180 + 1500) {
+                    LARGE_INTEGER q, a, b; QueryPerformanceFrequency(&q); static LARGE_INTEGER before; if (!before.QuadPart) QueryPerformanceCounter(&before);
+                    a = before; do { Sleep(1); QueryPerformanceCounter(&b); } while ((b.QuadPart - a.QuadPart) * 1000.0 / q.QuadPart < 1000 / r25[f] - 1);
+                    before = b; double dt = (b.QuadPart - a.QuadPart) * 1000.0 / q.QuadPart, in = now_ms + dt - start;
+                    now_ms += dt;
+                    w32(image + 0xABBEF40, (uint32_t)now_ms), w32(image + 0xABBEF44, *(uint32_t *)(image + 0xABBEF44) + 1), wf(image + 0xABBEF4C, (float)(dt / 1000));
+                    int down = in >= 0 && in < pulls * 180 && fmod(in, 180) < 110, pull = down && !was, shot = ready && pull;
+                    was = down, seen += pull;
+                    if (shot) t[0] = t[1] = (float)(dt / 1000), t[2] = 0, ready = 0, shots++, last = now_ms, first = first ? first : now_ms;
+                    else if (ready) t[0] += (float)(dt / 1000), t[1] += (float)(dt / 1000);
+                    else { float w = t[2] + (float)(dt / 1000); t[0] += (float)(dt / 1000); if (w >= gap) ready = 1, t[1] = w - gap + 1e-6f, t[2] = 0; else t[1] = 0, t[2] = w; }
+                    scripts();
+                    if (shot) w32(g->weapon + 0x11A4, (uint32_t)now_ms);
+                }
+                printf("pistol at %.0f FPS: %d pulls, %d shots, %.2f a second\n", r25[f], seen, shots, (shots - 1) * 1000 / (last - first));
+            }
+            unload(argv[1]);
+            return 0;
+        }
         if (mode == 22) { loads = 1; for (int i = 0; i < 50; i++) frame(0, &none, 60); loads = 0; }
         static const double rates[] = { 20, 29, 43, 60 };
         for (int f = 0; f < 4; f++)

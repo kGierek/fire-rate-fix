@@ -3,7 +3,8 @@
 # Cases: 20 the timer as the game has it; 22 the same, but the game loads first; 23 only the message about an
 # update (build with --features local,update-test, and have a
 # server on port 8765 that answers); 24 the weapon forgets its time
-# between two shots at the first; 6 another build of the game. OFF=1: with Enabled = 0.
+# between two shots at the first; 25 a pistol, clicked 5.6 times a second;
+# 26 what a frame costs; 6 another build of the game. OFF=1: with Enabled = 0.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=$(mktemp -d)

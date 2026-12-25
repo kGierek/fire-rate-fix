@@ -168,6 +168,9 @@ mod web {
             let agent = w(concat!("FireRateFix/", env!("CARGO_PKG_VERSION")));
             let session = Handle::new(WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, std::ptr::null(), std::ptr::null(), 0))?;
             done(WinHttpSetTimeouts(session.0, 5000, 5000, 5000, 5000))?;
+            // Not in those: how long the answer may take to begin, 90 s otherwise.
+            let head = 5000u32;
+            done(WinHttpSetOption(session.0, WINHTTP_OPTION_RECEIVE_RESPONSE_TIMEOUT, (&raw const head).cast(), 4))?;
             let connection = Handle::new(WinHttpConnect(session.0, w(host).as_ptr(), port, 0))?;
             let flags = if secure { WINHTTP_FLAG_SECURE } else { 0 };
             let request = Handle::new(WinHttpOpenRequest(connection.0, w("GET").as_ptr(), w(PATH).as_ptr(), std::ptr::null(), std::ptr::null(), std::ptr::null(), flags))?;

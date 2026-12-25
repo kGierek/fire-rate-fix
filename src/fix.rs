@@ -2,9 +2,10 @@
 
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::time::Instant;
 
 use crate::mem::{Live, put};
-use crate::pace::{Burst, Pace};
+use crate::pace::{Burst, Kind, Pace};
 use crate::settings::Ini;
 use crate::vh::Api;
 use crate::{say, title};
@@ -23,6 +24,8 @@ pub struct Script {
     /// The time between two shots of every weapon that had one (s), by its hash: such a one
     /// is looked after from then on, whatever the weapon says of it later.
     gaps: HashMap<u32, f32>,
+    /// How each of them fires.
+    kinds: HashMap<u32, Kind>,
     /// Those of which the log has said that.
     later: Vec<u32>,
     base: u64,
@@ -30,6 +33,9 @@ pub struct Script {
     gun: Option<Gun>,
     /// The last frame: the clock and its number.
     last: Option<(u32, u32)>,
+    /// When that was, and the time of all frames until now (ms).
+    at: Instant,
+    time: f64,
     /// Why there was no weapon to look after, each said once.
     why: Vec<(u32, &'static str)>,
     /// Said once: that it sees a weapon, that it corrected one, that it could not.
@@ -42,7 +48,7 @@ pub struct Script {
 impl Script {
     pub fn new(api: &Api, ini: Ini) -> Self {
         let base = api.game_base();
-        Self { gaps: HashMap::new(), later: Vec::new(), base, ini, gun: None, last: None, why: Vec::new(), saw: false, wrote: false, refused: false, broken: false }
+        Self { gaps: HashMap::new(), kinds: HashMap::new(), later: Vec::new(), base, ini, gun: None, last: None, at: Instant::now(), time: 5000.0, why: Vec::new(), saw: false, wrote: false, refused: false, broken: false }
     }
 
     pub fn frame(&mut self) {
@@ -62,6 +68,13 @@ impl Script {
         let Some((ms, frame)) = title::clock(&Live, self.base) else { return };
         let before = self.last.replace((ms, frame));
         let Some((then, _)) = before.filter(|b| b.1 != frame) else { return };
+        // The weapon's timer goes on as ever in slow motion, when the clock does not.
+        let real = std::mem::replace(&mut self.at, Instant::now()).elapsed().as_secs_f32();
+        // Set back (a save is loaded): no time, and not 49 days.
+        let clock = (ms.wrapping_sub(then) as i32).max(0) as f32 / 1000.0;
+        let dt = real.min(0.1).max(clock);
+        // For the log by the game's clock, as long as that runs as fast as time does.
+        self.time += f64::from(if clock > real * 0.7 { clock } else { dt }) * 1000.0;
         // Looked for in every frame: nothing is written to a weapon not in his hand now.
         let (held, hash, s) = match title::in_hand(&Live, self.base).and_then(|(held, hash)| Ok((held, hash, title::state(&Live, held).map_err(|e| (hash, e))))) {
             Ok((held, hash, Ok(s))) => (held, hash, s),
@@ -85,7 +98,12 @@ impl Script {
         }
         let Some(g) = &mut self.gun else { return };
         g.gap = gap;
-        let over = g.pace.frame(s.times, gap, ms.wrapping_sub(then) as f32 / 1000.0);
+        let kind = self.kinds.entry(hash).or_insert_with(|| title::kind(hash));
+        let before = kind.single();
+        let over = g.pace.frame(kind, s.times, gap, dt, real);
+        if kind.single() && !before {
+            say!("{} fires once per pull", title::name_of(hash));
+        }
         if let Some(over) = over.filter(|_| self.ini.now.enabled) {
             if put(s.wait, over) {
                 if !std::mem::replace(&mut self.wrote, true) {
@@ -95,8 +113,8 @@ impl Script {
                 say!("error: the timer of {} cannot be written to", title::name_of(hash));
             }
         }
-        let shot = g.last.replace(s.last).filter(|&l| l != s.last && ms.wrapping_sub(s.last) < 1000).map(|_| s.last);
-        if let Some(told) = g.burst.frame(ms, shot, gap) {
+        let shot = g.last.replace(s.last).filter(|&l| l != s.last && ms.wrapping_sub(s.last) < 1000).map(|_| self.time as u32);
+        if let Some(told) = g.burst.frame(self.time as u32, shot, gap) {
             self.say(told);
         }
     }
