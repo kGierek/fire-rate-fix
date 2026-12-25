@@ -206,6 +206,7 @@ mod tests {
         let answer = |t: &str| format!("{{\"url\":\"x\",\"tag_name\": \"{t}\",\"name\":\"9.9.9\"}}");
         assert_eq!(newer(&answer("0.1.10"), "0.1.9"), Ok(Some("0.1.10".into())));
         assert_eq!(newer(&answer("v0.2.0"), "0.1.9"), Ok(Some("0.2.0".into())));
+        assert_eq!((newer(&answer("1.0.0"), "0.1.5"), newer(&answer("1.0"), "1.0.0")), (Ok(Some("1.0.0".into())), Ok(None)));
         assert_eq!((newer(&answer("0.1.9"), "0.1.9"), newer(&answer("0.1.8"), "0.1.9")), (Ok(None), Ok(None)));
         assert!(newer(&answer("snow"), "0.1.9").is_err() && newer("{\"message\":\"Not Found\"}", "0.1.9").is_err());
     }
