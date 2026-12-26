@@ -79,6 +79,21 @@ start overwrites it.
 `sh build.sh` on Linux with Rust and mingw-w64. `sh test/run.sh <FireRateFix.dll>` tries it in a
 made-up game under Wine.
 
+### Native Linux build for PengVIn
+
+Use Rust 1.98 or later and a PengVIn source checkout (tested with 0.3.3, mod ABI 1.9).
+From this repository, run
+
+```sh
+sh build-pengvin.sh /path/to/PengVIn/crates/pengvin-mod
+```
+
+The script runs the tests and builds the plugin offline. Copy
+`target/pengvin/fire-rate-fix` into PengVIn's mods directory, then enable it
+in the launcher. Use only one copy of the fix. The same title build check
+and weapon timing logic apply. Edit `FireRateFix.ini` next to the library.
+Logs go to PengVIn. The Windows update check is omitted.
+
 ## Credits
 
 - **lagman** (kGierek): idea, testing, this mod

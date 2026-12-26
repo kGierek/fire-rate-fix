@@ -7,7 +7,6 @@ use std::time::Instant;
 use crate::mem::{Live, put};
 use crate::pace::{Burst, Kind, Pace};
 use crate::settings::Ini;
-use crate::vh::Api;
 use crate::{say, title};
 
 /// The weapon in his hand.
@@ -46,8 +45,7 @@ pub struct Script {
 }
 
 impl Script {
-    pub fn new(api: &Api, ini: Ini) -> Self {
-        let base = api.game_base();
+    pub fn new(base: u64, ini: Ini) -> Self {
         Self { gaps: HashMap::new(), kinds: HashMap::new(), later: Vec::new(), base, ini, gun: None, last: None, at: Instant::now(), time: 5000.0, why: Vec::new(), saw: false, wrote: false, refused: false, broken: false }
     }
 

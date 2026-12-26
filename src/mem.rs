@@ -50,9 +50,6 @@ pub struct Live;
 #[cfg(windows)]
 impl Memory for Live {
     fn copy(&self, at: u64, to: &mut [u8]) -> usize {
-        if !(0x1_0000..0x7FFF_FFFE_0000).contains(&at) || to.is_empty() {
-            return 0;
-        }
         let some = |at: u64, to: &mut [u8]| {
             let mut got = 0;
             // SAFETY: from this process's own memory into a buffer of that length.
@@ -67,21 +64,29 @@ impl Memory for Live {
             };
             ok != 0 && got == to.len()
         };
-        if some(at, to) {
-            return to.len();
-        }
-        // Not all of it is there: page by page, as far as it goes.
-        let mut done = 0;
-        while done < to.len() {
-            let from = at + done as u64;
-            let n = ((PAGE - from % PAGE) as usize).min(to.len() - done);
-            if !some(from, &mut to[done..done + n]) {
-                break;
-            }
-            done += n;
-        }
-        done
+        copy_pages(at, to, some)
     }
+}
+
+/// Return the readable prefix even if the request straddles an unmapped page.
+pub(crate) fn copy_pages(at: u64, to: &mut [u8], some: impl Fn(u64, &mut [u8]) -> bool) -> usize {
+    if !(0x1_0000..0x7FFF_FFFE_0000).contains(&at) || to.is_empty() {
+        return 0;
+    }
+    if some(at, to) {
+        return to.len();
+    }
+    // Not all of it is there: page by page, as far as it goes.
+    let mut done = 0;
+    while done < to.len() {
+        let from = at + done as u64;
+        let n = ((PAGE - from % PAGE) as usize).min(to.len() - done);
+        if !some(from, &mut to[done..done + n]) {
+            break;
+        }
+        done += n;
+    }
+    done
 }
 
 /// Four bytes in a value of the game; whether they went in. Windows refuses where nothing is.

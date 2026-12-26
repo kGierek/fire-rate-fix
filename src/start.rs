@@ -70,7 +70,7 @@ fn start(api: &vh::Api) -> Option<Script> {
     if ini.now.updates && !again {
         update::start();
     }
-    let script = (build == title::BUILD).then(|| Script::new(api, ini));
+    let script = (build == title::BUILD).then(|| Script::new(api.game_base(), ini));
     let state = match &script {
         Some(_) if enabled => "running",
         Some(_) => "running, but switched off in its ini",

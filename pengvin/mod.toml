@@ -1,0 +1,6 @@
+name = "Fire Rate Fix"
+author = "kGierek"
+version = "1.0.0"
+library = "fire.so"
+abi = "1.9"
+enabled = false
