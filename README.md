@@ -1,7 +1,8 @@
 # Fire Rate Fix
 
 Your guns fire at their real speed in GTA VI, whatever your FPS. A plugin (`.asi`)
-for **VISE** (recommended), also compatible with **ViceHook**.
+for **VISE** (recommended), also compatible with **ViceHook**. There is also a Linux version for
+**PengVIn** (beta).
 
 ## The bug
 
@@ -56,6 +57,14 @@ before this was fixed (0.1.5), 5.7 now. It should be 6.2 at most.
 
 To remove it, delete `FireRateFix.asi`, `.ini` and `.log`. It does not write to your saves.
 
+### Linux (PengVIn, beta)
+
+1. You need **PengVIn** 0.3.3 or newer.
+2. Unpack the `fire-rate-fix` folder from `FireRateFix-Linux-PengVIn-1.0.0.zip` into your PengVIn mods folder.
+3. Turn the mod on in the launcher under **Mods** and start the game.
+
+There is no update check on Linux. The log is `.pengvin/logs/fire-rate-fix.log` in the mods folder.
+
 ## Settings
 
 `FireRateFix.ini` appears next to the mod. Changes to `Enabled` and `Log` work at once, also in the game.
@@ -67,12 +76,12 @@ To remove it, delete `FireRateFix.asi`, `.ini` and `.log`. It does not write to 
 ## What has been tested
 
 - In game: VISE 0.9.8, at 20 to 59 FPS: automatic guns, pistols and a pump shotgun.
-- Not yet: ViceHook without VISE. Reports are welcome.
+- Not yet: ViceHook without VISE, and the fire rate on Linux. Reports are welcome.
 
 ## Reporting bugs
 
 Open an issue and attach `FireRateFix.log`. Copy it **before starting the game again**: each
-start overwrites it.
+start overwrites it. On Linux, attach `.pengvin/logs/fire-rate-fix.log` from the mods folder.
 
 ## Build
 
@@ -97,7 +106,9 @@ Logs go to PengVIn. The Windows update check is omitted.
 ## Credits
 
 - **lagman** (kGierek): idea, testing, this mod
+- **seebeen**: the Linux version for PengVIn
 - **Kerosene**, **VISE** and **VIper**: where the game keeps the weapon in your hand
 - **ViceHook** (Ethan Aldrich): the plugin loader
+- **PengVIn** (MIT): the mod SDK of the Linux version
 
 GPL-3.0-or-later, see `LICENSE`.
